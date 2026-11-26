@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心屿 · AI心情树洞</title>
+<meta name="description" content="一个温柔的情绪记录与治愈空间，用AI读懂你的心情，陪你照顾自己。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- 浮动背景装饰 -->
+<div class="bg-blobs" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-icon">🌿</div>
+    <div class="brand-text">
+      <h1>心屿</h1>
+      <p>AI 心情树洞 · 你的情绪避风港</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="streak-badge" id="streakBadge">🔥 连续记录 0 天</span>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 欢迎语 -->
+  <section class="hero">
+    <h2 id="greeting">晚上好，今天过得怎么样？</h2>
+    <p>把心事写下来，让 AI 陪你一起梳理情绪。这里只有你自己，安心说就好。</p>
+  </section>
+
+  <div class="layout-grid">
+    <!-- 左侧：记录区 -->
+    <section class="card write-card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="step-dot">1</span>
+          <h3>今天的心情</h3>
+        </div>
+        <span class="card-hint">选一个最接近的</span>
+      </div>
+
+      <div class="mood-picker" id="moodPicker" role="radiogroup" aria-label="选择心情">
+        <button class="mood-btn" data-mood="happy" data-score="5" role="radio"><span class="mood-sticker s-happy"></span><span class="mood-label">开心</span></button>
+        <button class="mood-btn" data-mood="calm" data-score="4" role="radio"><span class="mood-sticker s-calm"></span><span class="mood-label">平静</span></button>
+        <button class="mood-btn" data-mood="excited" data-score="5" role="radio"><span class="mood-sticker s-excited"></span><span class="mood-label">兴奋</span></button>
+        <button class="mood-btn" data-mood="tired" data-score="2" role="radio"><span class="mood-sticker s-tired"></span><span class="mood-label">疲惫</span></button>
+        <button class="mood-btn" data-mood="anxious" data-score="2" role="radio"><span class="mood-sticker s-anxious"></span><span class="mood-label">焦虑</span></button>
+        <button class="mood-btn" data-mood="sad" data-score="1" role="radio"><span class="mood-sticker s-sad"></span><span class="mood-label">难过</span></button>
+        <button class="mood-btn" data-mood="angry" data-score="1" role="radio"><span class="mood-sticker s-angry"></span><span class="mood-label">生气</span></button>
+        <button class="mood-btn" data-mood="neutral" data-score="3" role="radio"><span class="mood-sticker s-neutral"></span><span class="mood-label">一般</span></button>
+      </div>
+
+      <div class="card-head second">
+        <div class="card-title">
+          <span class="step-dot">2</span>
+          <h3>写下你的心事</h3>
+        </div>
+        <span class="card-hint" id="charCount">0 字</span>
+      </div>
+      <textarea id="diaryInput" class="diary-input" rows="7" placeholder="今天发生了什么？开心的、烦恼的、想吐槽的……都可以写在这里。&#10;&#10;例如：今天工作上被领导夸了，很开心，但晚上又有点失眠，担心明天的汇报……"></textarea>
+
+      <div class="input-footer">
+        <label class="privacy-note">🔒 仅保存在你的浏览器中，不会上传</label>
+        <button id="analyzeBtn" class="primary-btn" disabled>
+          <span class="btn-spark">✨</span> AI 分析我的心情
+        </button>
+      </div>
+    </section>
+
+    <!-- 右侧：AI 分析结果 -->
+    <section class="card result-card" id="resultCard">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="result-icon">🤖</span>
+          <h3>AI 情绪解读</h3>
+        </div>
+        <span class="card-hint">基于文字 + 心情智能分析</span>
+      </div>
+
+      <div class="result-empty" id="resultEmpty">
+        <div class="empty-illustration">🌱</div>
+        <p>写下心情，点击分析<br>这里会长出属于你的情绪解读</p>
+      </div>
+
+      <div class="result-content" id="resultContent" hidden>
+        <!-- 主导情绪 -->
+        <div class="dominant-mood">
+          <div class="dominant-icon" id="dominantIcon">😊</div>
+          <div class="dominant-info">
+            <span class="dominant-label">AI 识别到你的主导情绪</span>
+            <strong id="dominantName">开心</strong>
+            <div class="confidence">
+              <div class="confidence-bar"><span id="confidenceFill"></span></div>
+              <span id="confidenceText">置信度 85%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 情绪光谱 -->
+        <div class="spectrum-section">
+          <h4>🌈 情绪光谱</h4>
+          <div class="spectrum-list" id="spectrumList"></div>
+        </div>
+
+        <!-- 关键词 -->
+        <div class="keywords-section">
+          <h4>🔑 捕捉到的关键词</h4>
+          <div class="keyword-tags" id="keywordTags"></div>
+        </div>
+
+        <!-- AI 关怀建议 -->
+        <div class="care-section" id="careSection">
+          <div class="care-header"><span>💌</span><h4>AI 想对你说</h4></div>
+          <p id="careMessage"></p>
+        </div>
+
+        <!-- 建议行动 -->
+        <div class="action-section">
+          <h4>🌼 送给你的小建议</h4>
+          <ul id="actionList"></ul>
+        </div>
+
+        <button id="saveBtn" class="save-btn">💾 保存这篇日记</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 数据看板 -->
+  <section class="dashboard">
+    <div class="dashboard-head">
+      <div>
+        <h3>📊 我的情绪足迹</h3>
+        <p>看见情绪的流动，也是照顾自己的一种方式</p>
+      </div>
+      <button id="clearAllBtn" class="text-btn" title="清空所有记录">清空记录</button>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- 趋势图 -->
+      <div class="card mini-card">
+        <h4>心情趋势 <span class="sub">近 14 天</span></h4>
+        <div class="chart-wrap">
+          <canvas id="trendChart" width="600" height="220"></canvas>
+        </div>
+        <div class="chart-empty" id="chartEmpty">还没有数据，记录几天后就能看到趋势啦 📈</div>
+      </div>
+
+      <!-- 统计 -->
+      <div class="card mini-card stats-card">
+        <h4>情绪分布 <span class="sub">累计</span></h4>
+        <div id="statsContent">
+          <div class="stats-empty" id="statsEmpty">记录后这里会显示你的情绪分布 🧩</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 日历热力图 -->
+    <div class="card mini-card calendar-card">
+      <h4>情绪日历 <span class="sub">最近 5 周</span></h4>
+      <div class="calendar" id="calendar"></div>
+      <div class="legend">
+        <span>低落</span>
+        <i style="background:#b3a0b8"></i><i style="background:#c9aeb2"></i><i style="background:#c3c4a2"></i><i style="background:#dfc48f"></i><i style="background:#d09a6c"></i>
+        <span>愉悦</span>
+      </div>
+    </div>
+
+    <!-- 历史日记 -->
+    <div class="card mini-card history-card">
+      <h4>📖 日记回顾</h4>
+      <div id="historyList">
+        <div class="history-empty">还没有日记，写下第一篇吧 ✍️</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>心屿 · AI心情树洞 &nbsp;|&nbsp; 《人工智能基础与应用》课程大作业</p>
+  <p class="footer-sub">愿你在这里，被温柔以待。🌿</p>
+</footer>
+
+<!-- 提示消息 -->
+<div id="toast" class="toast" role="status"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
